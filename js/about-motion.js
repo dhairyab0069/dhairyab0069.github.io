@@ -1,5 +1,5 @@
 // Foreground life for the About panel:
-//  - sections and cards ease in on scroll and get a pointer glare (reveal + spotlight)
+//  - sections and cards ease in on scroll (reveal)
 //  - small cards lean toward the pointer in 3D
 //  - the traffic-light dots on each window work: yellow minimizes the panel to its
 //    title bar (and back), green brings it into view, red politely refuses
@@ -13,7 +13,7 @@
 //   current on-screen height, so toggling mid-animation reverses smoothly.
 // - Reduced motion: no tilt, no cycling, no height animation (panels just switch).
 
-import { reveal, spotlight, prefersReducedMotion, scrollToEl } from './motion.js';
+import { reveal, prefersReducedMotion, scrollToEl } from './motion.js';
 
 const TILT_SELECTOR = '.philo-card, .module, .pub-card';
 const EASE = 'cubic-bezier(.22,1,.36,1)';
@@ -127,28 +127,12 @@ function initUptime() {
   setInterval(() => { if (!document.hidden) render(); }, 1000);
 }
 
-const GLOW_SELECTOR = '.about-live, .philo-card, .career-item, .module, .row, .pub-card';
-
-/** A soft light behind the cursor on every tile. It is a real element placed behind the
- *  tile's content (z-index -1 inside an isolated stacking context), so it never dims text. */
-function initGlow(panel) {
-  panel.querySelectorAll(GLOW_SELECTOR).forEach((el) => {
-    el.classList.add('has-glow');
-    const glow = document.createElement('span');
-    glow.className = 'glow';
-    glow.setAttribute('aria-hidden', 'true');
-    el.prepend(glow);
-  });
-  spotlight(panel, '.has-glow');
-}
-
 export function initAboutMotion() {
   const panel = document.getElementById('panel-about');
   if (!panel) return;
   const targets = panel.querySelectorAll('.info-tower, .deck, .deck-card, .about-extra, .explore-btn');
   targets.forEach((el, i) => { el.classList.add('reveal', 'about-live'); el.style.setProperty('--i', String(i % 4)); });
   reveal(targets);
-  initGlow(panel);
   panel.addEventListener('transitionend', (e) => {
     if (e.target.classList?.contains('about-live') && e.propertyName === 'opacity') e.target.style.transitionDelay = '0ms';
   });

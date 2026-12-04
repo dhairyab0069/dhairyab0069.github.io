@@ -82,21 +82,6 @@ export function trackProgress(container, el) {
   return schedule;
 }
 
-/** A soft light that follows the pointer over any `selector` match inside `root`.
- *  Tiles can nest (a card inside a window), so the position is set on every match
- *  from the innermost outwards, and an outer tile's glow never lags behind. */
-export function spotlight(root, selector) {
-  root.addEventListener('pointermove', e => {
-    let el = e.target.closest?.(selector);
-    while (el) {
-      const r = el.getBoundingClientRect();
-      el.style.setProperty('--mx', `${e.clientX - r.left}px`);
-      el.style.setProperty('--my', `${e.clientY - r.top}px`);
-      el = el.parentElement?.closest(selector);
-    }
-  });
-}
-
 /** Counts a number up from 0 with an ease-out curve. Jumps straight there under reduced motion. */
 export function countUp(el, to, ms = 900) {
   if (prefersReducedMotion() || to === 0) { el.textContent = String(to); return; }

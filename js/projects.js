@@ -3,14 +3,14 @@
 //
 //   spotlight   a swipeable strip of the featured projects
 //   deck        filter buttons (All, Apps, Research, ...) and instant search over a grid of
-//               cards that lean toward the pointer, glow where the pointer is and press in
+//               cards that lean toward the pointer and press in
 //   detail      a card opens into a dialog; the picture moves from the card to the dialog
 //               (a shared-element View Transition), left and right arrows step through
 //               the projects, Esc closes, and the address bar follows (#projects/himawari)
 //
 // Design choices:
 // - The detail view is built on first use, not at load. Cards and slides are plain HTML;
-//   the tilt and the glow come from the shared helpers (about-motion.js tilt loop, the
+//   the tilt comes from the shared helper (about-motion.js tilt loop, the
 //   spotlight in motion.js), so there is no new animation loop. The ambient drift is two
 //   CSS animations that stop by themselves while the panel is hidden.
 // - Motion follows the Motion button and the system setting: with motion off nothing
@@ -20,7 +20,7 @@
 // - The rendering functions are pure and DOM-free so a node script can check the text
 //   that ends up on the page (.github/scripts/check-projects.mjs).
 
-import { spotlight, prefersReducedMotion, countUp, scrollToEl } from './motion.js';
+import { prefersReducedMotion, countUp, scrollToEl } from './motion.js';
 import { initTilt } from './about-motion.js';
 import { play } from './sound.js';
 
@@ -60,9 +60,8 @@ const chips = (list) => (list || []).map(t => `<span class="chip">${esc(t)}</spa
 
 export function cardHtml(p, i = 0) {
   return `<li class="pj-item" data-id="${esc(p.id)}" style="--i:${i};--hue:${Number(p.hue) || 200}">
-    <button type="button" class="pj-card tilt has-glow" data-id="${esc(p.id)}" aria-haspopup="dialog">
-      <span class="glow" aria-hidden="true"></span>
-      <span class="pj-art"><img src="${esc(p.image.src)}" alt="" width="720" height="378" loading="lazy" decoding="async"><span class="pj-shine" aria-hidden="true"></span></span>
+    <button type="button" class="pj-card tilt" data-id="${esc(p.id)}" aria-haspopup="dialog">
+      <span class="pj-art"><img src="${esc(p.image.src)}" alt="" width="720" height="378" loading="lazy" decoding="async"></span>
       <span class="pj-badge">${statusHtml(p)}</span>
       <span class="pj-body">
         <span class="pj-kicker"><span class="pj-kind">${esc(p.kind)}${p.when ? ` · ${esc(p.when)}` : ''}</span></span>
@@ -243,9 +242,8 @@ export async function initProjects() {
   searchEl.addEventListener('keydown', (e) => { if (e.key === 'Escape' && searchEl.value) { e.stopPropagation(); searchEl.value = ''; state.query = ''; apply(); } });
   apply();
 
-  // ---- the pointer: tilt (shared loop), glow and specular light, and a hover sound
+  // ---- the pointer: tilt (shared loop) and a hover sound
   initTilt(panel, '.pj-card');
-  spotlight(panel, '.pj-card');
   let dwell = 0;
   grid.addEventListener('pointerover', (e) => {
     if (e.pointerType !== 'mouse') return;
