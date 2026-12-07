@@ -374,6 +374,11 @@
           "label": "Repo",
           "href": "https://github.com/dhairyab0069/LucasCheck",
           "kind": "repo"
+        },
+        {
+          "label": "Original code (2023, JSP)",
+          "href": "https://github.com/dhairyab0069/LucasCheck/tree/93dc6fa5110fc77f82fbc9eb2c6d260199744e3d",
+          "kind": "repo"
         }
       ]
     },
