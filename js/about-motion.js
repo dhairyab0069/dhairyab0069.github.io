@@ -1,8 +1,9 @@
 // Foreground life for the About panel:
 //  - sections and cards ease in on scroll (reveal)
 //  - small cards lean toward the pointer in 3D
-//  - each window has two working traffic lights: red minimizes the panel to its title
-//    bar (and back), green maximizes it to fill the screen (and back; Esc also restores)
+//  - each window has three traffic lights, one size each: red minimizes it to its title bar
+//    (with a one-line summary), yellow is the normal size, green maximizes it over the page
+//    (as tall as its content, with extra detail from the Journey data; Esc also restores)
 //  - the "Mode" in the status strip cycles through what I do
 //  - a live session uptime counter in the telemetry panel
 //
@@ -59,11 +60,52 @@ export function initTilt(panel, selector = TILT_SELECTOR) {
   });
 }
 
-const LIGHTS = `<button type="button" class="light light-min" aria-label="Minimize panel" aria-expanded="true" title="Minimize"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 6h6"/></svg></button>
-  <button type="button" class="light light-max" aria-label="Maximize panel" aria-pressed="false" title="Maximize"><svg viewBox="0 0 12 12" aria-hidden="true"><path class="g-grow" d="M3 7V3h4M9 5v4H5"/><path class="g-shrink" d="M5.5 2.5v3h-3M6.5 9.5v-3h3"/></svg></button>`;
+// Three lights, one size each (none of them toggles): red minimizes, yellow is the normal
+// size, green maximizes. The current size's light is pressed.
+export const LIGHTS = `<button type="button" class="light light-min" data-size="min" aria-pressed="false" aria-label="Minimize" title="Minimize"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 6h6"/></svg></button>
+  <button type="button" class="light light-mid" data-size="normal" aria-pressed="true" aria-label="Normal size" title="Normal size"><svg viewBox="0 0 12 12" aria-hidden="true"><rect x="3.2" y="3.2" width="5.6" height="5.6" rx="1"/></svg></button>
+  <button type="button" class="light light-max" data-size="max" aria-pressed="false" aria-label="Maximize" title="Maximize"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 7V3h4M9 5v4H5"/></svg></button>`;
+
+const escHtml = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+// A maximized window shows more: the longer write-up of the same role or project from the
+// Journey data (data/journey.json), matched by the entry's heading. Loaded once, when idle.
+const MORE = [[/ACLab/, 'aclab'], [/CACTILab/, 'cactilab'], [/CS 3100/, 'pdp'], [/Escalion/, 'escalion'],
+  [/ECG|Taxi/, 'ml-projects'], [/Senator|Student Government/, 'senate']];
+let journey = null;
+const journeyItems = () => journey ??= fetch('./data/journey.json').then((r) => r.json()).then((j) => {
+  const m = new Map();
+  j.chapters.forEach((c) => c.nodes?.forEach((n) => n.items?.forEach((it) => m.set(it.id, it))));
+  return m;
+}).catch(() => new Map());
+
+function addMore(win, items) {
+  if (win.dataset.more) return;
+  win.dataset.more = '1';
+  const used = new Set();
+  win.querySelectorAll('.career-item').forEach((el) => {
+    const head = el.querySelector('h3')?.textContent || '';
+    const hit = MORE.find(([re, id]) => re.test(head) && !used.has(id));
+    const it = hit && items.get(hit[1]);
+    if (!it?.detail) return;
+    used.add(hit[1]);
+    const links = Object.entries(it.links || {}).map(([label, href]) => `<a class="run-btn" href="${escHtml(href)}" target="_blank" rel="noopener">${escHtml(label)} ↗</a>`).join(' ');
+    el.insertAdjacentHTML('beforeend', `<div class="win-more"><p>${escHtml(it.detail)}</p>${it.tags?.length ? `<div class="chips">${it.tags.map((x) => `<span class="chip">${escHtml(x)}</span>`).join('')}</div>` : ''}${links ? `<div class="win-more-links">${links}</div>` : ''}</div>`);
+  });
+}
+
+// A minimized window keeps a one-line summary in its title bar: how many entries and their names.
+function summaryOf(win) {
+  const body = [...win.children].filter((el) => !el.classList.contains('chrome'));
+  let heads = body.flatMap((el) => [...el.querySelectorAll('h3')]);
+  if (!heads.length) heads = body.flatMap((el) => [...el.querySelectorAll('h2:not(.win-h), h4')]);
+  const names = heads.map((h) => h.textContent.trim().replace(/\s+/g, ' ')).filter(Boolean);
+  if (names.length) return `${names.length} ${names.length === 1 ? 'entry' : 'entries'} · ${names.join(' · ')}`;
+  return body.map((el) => el.textContent).join(' ').replace(/\s+/g, ' ').trim().slice(0, 140);
+}
 
 function initWindows(panel) {
-  let maxed = null; // { win, restore(instant) } for the window that fills the screen, if any
+  let maxed = null; // the window that fills the screen, if any
 
   panel.querySelectorAll('.deck, .info-tower, .about-extra, .win').forEach((win) => {
     const chrome = win.querySelector(':scope > .chrome');
@@ -73,17 +115,21 @@ function initWindows(panel) {
     lights.className = 'lights';
     lights.innerHTML = LIGHTS;
     dots.replaceWith(lights);
-    const [minBtn, maxBtn] = lights.children;
+    const btn = Object.fromEntries([...lights.children].map((b) => [b.dataset.size, b]));
+    const sum = document.createElement('span');
+    sum.className = 'win-sum';
+    sum.textContent = summaryOf(win);
+    lights.after(sum);
 
-    // Red: collapse to the title bar and back.
+    let size = 'normal';
+    const mark = (s) => { size = s; for (const [k, b] of Object.entries(btn)) b.setAttribute('aria-pressed', String(k === s)); };
+
+    // Collapse to the title bar (with its summary) or open back up, animating from the current height.
     let anim = null;
-    const minimize = (on, instant = false) => {
-      const from = win.getBoundingClientRect().height; // the current on-screen value, even mid-animation
+    const collapse = (on, instant = false) => {
+      const from = win.getBoundingClientRect().height;
       anim?.cancel();
       win.classList.toggle('minimized', on);
-      minBtn.setAttribute('aria-expanded', String(!on));
-      minBtn.setAttribute('aria-label', on ? 'Restore panel' : 'Minimize panel');
-      minBtn.title = on ? 'Restore' : 'Minimize';
       if (instant || prefersReducedMotion()) return;
       win.style.setProperty('--chrome-h', `${chrome.offsetHeight + 2}px`);
       const to = win.getBoundingClientRect().height;
@@ -92,73 +138,84 @@ function initWindows(panel) {
       anim.onfinish = anim.oncancel = () => { win.style.overflow = ''; anim = null; };
     };
 
-    // Green: lift the window out of the page to fill the screen. A placeholder keeps its
-    // spot so nothing below jumps, and restoring flies it back into that spot.
+    // Lift the window out of the page. A placeholder keeps its spot so nothing below moves; the
+    // window is as tall as its content (up to the screen) and centred, and shows its extra detail.
     let ph = null, backdrop = null, busy = false;
     const box = (r) => ({ top: `${r.top}px`, left: `${r.left}px`, width: `${r.width}px`, height: `${r.height}px` });
     const fly = (from, to) => win.animate([box(from), box(to)], { duration: 460, easing: EASE });
-    const onKey = (e) => { if (e.key === 'Escape') { e.preventDefault(); restore(); } };
+    const place = () => {
+      win.style.top = '';
+      if (matchMedia('(max-width:680px)').matches) return;
+      win.style.top = `${Math.max(16, (innerHeight - win.offsetHeight) / 2)}px`;
+    };
+    const onKey = (e) => { if (e.key === 'Escape') { e.preventDefault(); setSize('normal'); } };
 
-    const maximize = () => {
-      if (busy || ph) return;
-      maxed?.restore(true);
-      if (win.classList.contains('minimized')) minimize(false, true);
-      const from = win.getBoundingClientRect();
+    const maximize = async () => {
+      busy = true;
+      addMore(win, await journeyItems());
+      if (maxed && maxed !== win) maxed.dispatchEvent(new CustomEvent('win:normal', { detail: { instant: true } }));
+      const from = win.getBoundingClientRect(); // from the collapsed bar if it was minimized
+      if (win.classList.contains('minimized')) collapse(false, true);
       const y = scrollY; // scroll anchoring would otherwise follow the window as it leaves the page
       ph = document.createElement('div');
-      ph.style.height = `${from.height}px`;
+      ph.style.height = `${win.getBoundingClientRect().height}px`;
       ph.style.marginBottom = getComputedStyle(win).marginBottom;
       backdrop = document.createElement('div');
       backdrop.className = 'win-backdrop';
-      backdrop.addEventListener('click', () => restore());
+      backdrop.addEventListener('click', () => setSize('normal'));
       win.before(ph, backdrop);
       win.classList.add('maximized');
+      place();
       document.documentElement.classList.add('win-lock');
       if (scrollY !== y) scrollTo({ top: y, behavior: 'instant' });
-      maxBtn.setAttribute('aria-pressed', 'true');
-      maxBtn.setAttribute('aria-label', 'Restore panel');
-      maxBtn.title = 'Restore';
       document.addEventListener('keydown', onKey);
-      maxed = { win, restore };
-      maxBtn.focus({ preventScroll: true });
-      if (prefersReducedMotion()) return;
-      busy = true;
+      addEventListener('resize', place);
+      maxed = win;
+      if (prefersReducedMotion()) { busy = false; return; }
       fly(from, win.getBoundingClientRect()).onfinish = () => { busy = false; };
     };
 
-    function restore(instant = false) {
-      if (!ph || (busy && !instant)) return;
+    const unmaximize = (instant, then = () => {}) => {
       const done = () => {
         const y = scrollY;
         win.getAnimations().forEach((a) => a.cancel());
         win.classList.remove('maximized');
+        win.style.top = '';
+        win.scrollTop = 0;
         ph.remove(); backdrop.remove(); ph = backdrop = null;
         document.documentElement.classList.remove('win-lock');
         if (scrollY !== y) scrollTo({ top: y, behavior: 'instant' });
-        maxBtn.setAttribute('aria-pressed', 'false');
-        maxBtn.setAttribute('aria-label', 'Maximize panel');
-        maxBtn.title = 'Maximize';
         document.removeEventListener('keydown', onKey);
-        if (maxed?.win === win) maxed = null;
+        removeEventListener('resize', place);
+        if (maxed === win) maxed = null;
         busy = false;
+        then();
       };
       if (instant || prefersReducedMotion()) { done(); return; }
       busy = true;
-      win.scrollTop = 0;
       backdrop.animate({ opacity: [1, 0] }, { duration: 460, easing: EASE, fill: 'forwards' });
       const a = fly(win.getBoundingClientRect(), ph.getBoundingClientRect());
       a.effect.updateTiming({ fill: 'forwards' });
       a.onfinish = done;
+    };
+
+    function setSize(to, instant = false) {
+      if (to === size || (busy && !instant)) return;
+      const from = size;
+      mark(to);
+      if (to === 'max') { maximize(); return; }
+      if (from === 'max') { unmaximize(instant, () => { if (to === 'min') collapse(true, instant); }); return; }
+      collapse(to === 'min', instant);
     }
 
-    const toggleMax = () => (ph ? restore() : maximize());
-    minBtn.addEventListener('click', () => (ph ? restore() : minimize(!win.classList.contains('minimized'))));
-    maxBtn.addEventListener('click', toggleMax);
-    chrome.querySelector('.titlebar')?.addEventListener('dblclick', toggleMax);
+    lights.addEventListener('click', (e) => { const b = e.target.closest('.light'); if (b) setSize(b.dataset.size); });
+    win.addEventListener('win:normal', (e) => setSize('normal', e.detail?.instant));
   });
 
   // Leaving the About panel puts a maximized window back first.
-  addEventListener('hashchange', () => maxed?.restore(true));
+  addEventListener('hashchange', () => maxed?.dispatchEvent(new CustomEvent('win:normal', { detail: { instant: true } })));
+  // Warm the Journey data so the first maximize has its extra detail at once.
+  (window.requestIdleCallback || setTimeout)(() => journeyItems());
 }
 
 function initRoleCycle() {

@@ -326,21 +326,33 @@
     .light{position:relative;display:grid;place-items:center;width:.95rem;height:.95rem;padding:0;border:1px solid rgba(0,0,0,.18);border-radius:50%;cursor:var(--cursor-link);transition:transform .15s var(--ease-out),filter .2s}
     .light::after{content:"";position:absolute;inset:-.4rem}
     .light-min{background:#ff8b6b}
+    .light-mid{background:#ffd166}
     .light-max{background:#7ee787}
+    .light[aria-pressed="true"]{box-shadow:inset 0 0 0 2px rgba(0,0,0,.22);cursor:default}
     .light svg{width:.62rem;height:.62rem;fill:none;stroke:rgba(0,0,0,.6);stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;opacity:0;transition:opacity .15s}
     .lights:hover svg,.light:focus-visible svg{opacity:1}
     .light:hover{transform:scale(1.15);filter:brightness(1.08)}
     .light:active{transform:scale(.88)}
     .light:focus-visible{outline:2px solid var(--color-primary);outline-offset:2px}
-    .light .g-shrink,.light[aria-pressed="true"] .g-grow{display:none}
-    .light[aria-pressed="true"] .g-shrink{display:inline}
     @media (hover:none){.light svg{opacity:1}.light{width:1.35rem;height:1.35rem}.light svg{width:.8rem;height:.8rem}}
     .about-live>.chrome .titlebar{user-select:none}
-    .maximized{position:fixed;top:1rem;left:1rem;width:calc(100vw - 2rem)!important;max-width:none;height:calc(100dvh - 2rem);z-index:85;margin:0!important;overflow:auto!important;overscroll-behavior:contain;transform:none!important;background:linear-gradient(180deg,color-mix(in srgb,var(--color-text) 5%,var(--color-surface)),var(--color-panel))!important}
+    .maximized{position:fixed;top:1rem;left:1rem;width:calc(100vw - 2rem)!important;max-width:none;height:auto!important;max-height:calc(100dvh - 2rem);z-index:85;margin:0!important;overflow:auto!important;overscroll-behavior:contain;transform:none!important;background:linear-gradient(180deg,color-mix(in srgb,var(--color-text) 5%,var(--color-surface)),var(--color-panel))!important}
     .maximized>.chrome{position:sticky;top:0;z-index:2;background:color-mix(in srgb,var(--color-panel) 92%,transparent);backdrop-filter:blur(12px)}
     .win-backdrop{position:fixed;inset:0;z-index:84;background:color-mix(in srgb,var(--color-bg) 62%,transparent);backdrop-filter:blur(10px) saturate(1.1);animation:pj-fade-in .3s ease both}
     .win-lock{overflow:hidden}
-    @media (max-width:680px){.maximized{top:0;left:0;width:100vw!important;height:100dvh;border-radius:0!important}}
+    /* minimized: the title bar carries a one-line summary of what is inside */
+    .win-sum{display:none;flex:1;min-width:0;margin:0 1rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--text-xs);color:var(--color-text-muted)}
+    .minimized .win-sum{display:block;animation:pj-fade-in .35s ease both}
+    /* maximized: content spreads out to use the room, and the extra detail appears */
+    .win-more{display:none}
+    .maximized .win-more{display:grid;gap:.6rem;margin-top:.8rem;padding-top:.8rem;border-top:1px dashed var(--color-divider);animation:pj-fade-in .4s ease both}
+    .win-more p{color:var(--color-text-muted);max-width:75ch}
+    .win-more-links{display:flex;flex-wrap:wrap;gap:.5rem}
+    .maximized .win-body{padding:1.75rem 2rem}
+    .maximized .career-sec{display:grid;grid-template-columns:repeat(auto-fit,minmax(24rem,1fr));gap:1rem;align-items:start}
+    .maximized .about-extra-grid,.maximized .deck-grid{padding:1.75rem 2rem}
+    @media (max-width:680px){.maximized .win-body{padding:1rem}.maximized .career-sec{grid-template-columns:1fr}}
+    @media (max-width:680px){.maximized{top:0!important;left:0;width:100vw!important;height:100dvh!important;max-height:none;border-radius:0!important}}
     .minimized{height:var(--chrome-h,3rem);overflow:hidden}
     .minimized>.chrome{border-bottom-color:transparent}
     .flash-ring{animation:ring-flash 1.1s var(--ease-out)}
@@ -661,10 +673,20 @@
     .pj-dialog:focus{outline:none}
     .pj-dialog .chrome{gap:.6rem}
     .pj-dialog .titlebar{flex:1;text-align:center}
-    .pj-dialog .lights,.pj-chrome-pad{flex:0 0 3.2rem}
+    .pj-dialog .lights,.pj-chrome-pad{flex:0 0 4.6rem}
     .pj-dialog .titlebar{user-select:none}
-    .pj-maxed-overlay{padding:0}
-    .pj-dialog.pj-maxed{width:100%;height:100dvh;max-height:100dvh;border-radius:0;border-color:transparent}
+    .pj-dialog.pj-maxed{width:100%}
+    .pj-maxed .pj-d-grid{grid-template-columns:minmax(0,34rem) minmax(0,1fr);gap:2rem}
+    .pj-maxed .pj-d-scroll{padding:1.75rem 2rem}
+    .pj-related{display:none}
+    .pj-maxed .pj-related{display:block;margin-top:1.5rem;padding-top:1.1rem;border-top:1px solid var(--color-divider);animation:pj-fade-in .4s ease both}
+    .pj-related h4{margin:0 0 .7rem;font-size:var(--text-xs);letter-spacing:.16em;text-transform:uppercase;color:var(--color-primary)}
+    .pj-rel-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(14rem,1fr));gap:.8rem}
+    .pj-rel{display:grid;grid-template-columns:5.5rem minmax(0,1fr);gap:.7rem;align-items:center;padding:.5rem;text-align:left;border:1px solid var(--color-border);border-radius:.8rem;background:color-mix(in srgb,var(--color-text) 3%,transparent);transition:background .2s,border-color .2s}
+    .pj-rel:hover{background:color-mix(in srgb,var(--color-primary) 12%,transparent);border-color:color-mix(in srgb,var(--color-primary) 45%,var(--color-border))}
+    .pj-rel img{width:100%;height:auto;aspect-ratio:720/378;object-fit:cover;border-radius:.5rem}
+    .pj-rel b{display:block;font-size:var(--text-sm)}
+    .pj-rel-tag{font-size:var(--text-xs);color:var(--color-text-muted);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
     .pj-d-scroll{flex:1;overflow:auto;overscroll-behavior:contain;padding:1.25rem}
     .pj-d-grid{display:grid;grid-template-columns:minmax(0,22rem) minmax(0,1fr);gap:1.5rem}
     .pj-d-body.swap[data-dir="fwd"] .pj-d-grid{animation:pj-swap-fwd .38s var(--ease-out)}
@@ -708,7 +730,7 @@
       .pj-links .run-btn,.pj-open{min-height:2.75rem;padding-inline:1.1rem}
       .pj-overlay{padding:0}
       .pj-dialog{width:100%;height:100dvh;max-height:100dvh;border:0;border-radius:0}
-      .pj-max,.pj-chrome-pad{display:none}.pj-dialog .lights{flex-basis:auto}
+      .pj-dialog .light-mid,.pj-max,.pj-chrome-pad{display:none}.pj-dialog .lights{flex-basis:auto}
       .pj-d-scroll{padding:1rem}
       .pj-step{flex:1;justify-content:center;min-height:3rem}
       .pj-d-pos,.pj-hint{display:none}

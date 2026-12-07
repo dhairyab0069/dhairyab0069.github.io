@@ -86,7 +86,7 @@ export function slideHtml(p, i, n) {
   </div>`;
 }
 
-export function detailHtml(p, index, total) {
+export function detailHtml(p, index, total, all = []) {
   const facts = (p.facts || []).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('');
   return `<div class="pj-d-grid" style="--hue:${Number(p.hue) || 200}">
     <div class="pj-d-side">
@@ -105,7 +105,15 @@ export function detailHtml(p, index, total) {
       ${p.tags?.length ? `<h4>Tags</h4><div class="chips">${chips(p.tags)}</div>` : ''}
       ${linksHtml(p)}
     </div>
-  </div>`;
+  </div>${relatedHtml(p, all)}`;
+}
+
+/** Shown when the dialog is maximized: other projects that share a group with this one. */
+export function relatedHtml(p, all = []) {
+  const rel = all.filter(q => q.id !== p.id && (q.groups || []).some(g => (p.groups || []).includes(g))).slice(0, 6);
+  if (!rel.length) return '';
+  return `<section class="pj-related" aria-label="Related projects"><h4>Related projects</h4><div class="pj-rel-grid">${rel.map(q =>
+    `<button type="button" class="pj-rel" data-id="${esc(q.id)}"><img src="${esc(q.image.src)}" alt="" width="720" height="378" loading="lazy" decoding="async"><span><b>${esc(q.title)}</b><span class="pj-rel-tag">${esc(q.tagline)}</span></span></button>`).join('')}</div></section>`;
 }
 
 /** The count line under the filters, for screen readers and as a quiet status for everyone. */
@@ -283,7 +291,8 @@ export async function initProjects() {
         <div class="chrome">
           <div class="lights">
             <button type="button" class="light light-min pj-close" aria-label="Close project details" title="Minimize to its card"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 6h6"/></svg></button>
-            <button type="button" class="light light-max pj-max" aria-label="Maximize project details" aria-pressed="false" title="Maximize"><svg viewBox="0 0 12 12" aria-hidden="true"><path class="g-grow" d="M3 7V3h4M9 5v4H5"/><path class="g-shrink" d="M5.5 2.5v3h-3M6.5 9.5v-3h3"/></svg></button>
+            <button type="button" class="light light-mid pj-mid" aria-pressed="true" aria-label="Normal size" title="Normal size"><svg viewBox="0 0 12 12" aria-hidden="true"><rect x="3.2" y="3.2" width="5.6" height="5.6" rx="1"/></svg></button>
+            <button type="button" class="light light-max pj-max" aria-pressed="false" aria-label="Maximize project details" title="Maximize"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 7V3h4M9 5v4H5"/></svg></button>
           </div>
           <div class="titlebar" id="pj-d-path">/projects</div>
           <span class="pj-chrome-pad" aria-hidden="true"></span>
@@ -299,32 +308,30 @@ export async function initProjects() {
       </div>`;
     document.body.appendChild(overlay);
     dialog = overlay.querySelector('.pj-dialog');
-    // Double-clicking the title bar maximizes and restores, as on a desktop window.
-    overlay.querySelector('.titlebar').addEventListener('dblclick', () => { play('toggle'); setMax(!dialog.classList.contains('pj-maxed')); });
     body = overlay.querySelector('.pj-d-body');
     live = overlay.querySelector('.pj-sr');
     overlay.addEventListener('click', (e) => {
       if (e.target.closest('.pj-close')) closeDetail();
-      else if (e.target.closest('.pj-max')) setMax(!dialog.classList.contains('pj-maxed'));
+      else if (e.target.closest('.pj-max')) setMax(true);
+      else if (e.target.closest('.pj-mid')) setMax(false);
+      else if (e.target.closest('.pj-rel')) { const id = e.target.closest('.pj-rel').dataset.id; render(id, 1); history.replaceState(history.state, '', hashFor(id)); }
       else if (e.target.classList.contains('pj-backdrop')) { play('close'); closeDetail(); }
       else if (e.target.closest('.pj-step')) { if (e.detail === 0) play('nav'); step(Number(e.target.closest('.pj-step').dataset.dir)); }
       else if (e.target.closest('a[href^="#"]')) closeDetail({ instant: true, keepHash: true }); // going to another panel
     });
   }
 
-  // Green light: the dialog grows to fill the window and back. Width and height are animated
-  // from the current on-screen size, so a second click mid-animation reverses smoothly.
+  // Green light: the dialog spreads to the full width, as tall as its content, and shows more
+  // (related projects); yellow brings it back to the normal size. Neither toggles. Width and
+  // height are animated from the current on-screen size, so a click mid-animation reverses smoothly.
   let maxAnim = null;
   function setMax(on, { instant = false } = {}) {
     if (!dialog || dialog.classList.contains('pj-maxed') === on) return;
     const from = dialog.getBoundingClientRect();
     maxAnim?.cancel();
     dialog.classList.toggle('pj-maxed', on);
-    overlay.classList.toggle('pj-maxed-overlay', on);
-    const btn = overlay.querySelector('.pj-max');
-    btn.setAttribute('aria-pressed', String(on));
-    btn.setAttribute('aria-label', on ? 'Restore project details' : 'Maximize project details');
-    btn.title = on ? 'Restore' : 'Maximize';
+    overlay.querySelector('.pj-max').setAttribute('aria-pressed', String(on));
+    overlay.querySelector('.pj-mid').setAttribute('aria-pressed', String(!on));
     if (instant || prefersReducedMotion()) return;
     const to = dialog.getBoundingClientRect();
     maxAnim = dialog.animate({ width: [`${from.width}px`, `${to.width}px`], height: [`${from.height}px`, `${to.height}px`] },
@@ -337,7 +344,7 @@ export async function initProjects() {
     const list = navList();
     const at = list.indexOf(id);
     openId = id;
-    body.innerHTML = detailHtml(p, at, list.length);
+    body.innerHTML = detailHtml(p, at, list.length, projects);
     body.dataset.dir = dir > 0 ? 'fwd' : dir < 0 ? 'back' : '';
     body.classList.remove('swap'); void body.offsetWidth; if (dir && !prefersReducedMotion()) body.classList.add('swap');
     overlay.querySelector('#pj-d-path').textContent = `/projects/${p.id}`;

@@ -38,7 +38,7 @@ export const SOUND_MAP = [
   ['.pj-card, .pj-open', 'open'],
   ['.pj-step', 'nav'],
   ['.pj-close', 'close'],
-  ['.pj-max, .light-max', 'toggle'],
+  ['.pj-max, .light-max, .light-mid', 'toggle'],
   ['.light-min', 'close'],
 ];
 
