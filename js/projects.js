@@ -281,9 +281,12 @@ export async function initProjects() {
     overlay.innerHTML = `<div class="pj-backdrop"></div>
       <div class="pj-dialog" role="dialog" aria-modal="true" aria-labelledby="pj-d-title" tabindex="-1">
         <div class="chrome">
-          <div class="dots" aria-hidden="true"><span></span><span></span><span></span></div>
+          <div class="lights">
+            <button type="button" class="light light-min pj-close" aria-label="Close project details" title="Minimize to its card"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 6h6"/></svg></button>
+            <button type="button" class="light light-max pj-max" aria-label="Maximize project details" aria-pressed="false" title="Maximize"><svg viewBox="0 0 12 12" aria-hidden="true"><path class="g-grow" d="M3 7V3h4M9 5v4H5"/><path class="g-shrink" d="M5.5 2.5v3h-3M6.5 9.5v-3h3"/></svg></button>
+          </div>
           <div class="titlebar" id="pj-d-path">/projects</div>
-          <button type="button" class="pj-close" aria-label="Close project details"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+          <span class="pj-chrome-pad" aria-hidden="true"></span>
         </div>
         <div class="pj-d-scroll"><div class="pj-d-body"></div></div>
         <div class="pj-d-nav">
@@ -296,14 +299,37 @@ export async function initProjects() {
       </div>`;
     document.body.appendChild(overlay);
     dialog = overlay.querySelector('.pj-dialog');
+    // Double-clicking the title bar maximizes and restores, as on a desktop window.
+    overlay.querySelector('.titlebar').addEventListener('dblclick', () => { play('toggle'); setMax(!dialog.classList.contains('pj-maxed')); });
     body = overlay.querySelector('.pj-d-body');
     live = overlay.querySelector('.pj-sr');
     overlay.addEventListener('click', (e) => {
       if (e.target.closest('.pj-close')) closeDetail();
+      else if (e.target.closest('.pj-max')) setMax(!dialog.classList.contains('pj-maxed'));
       else if (e.target.classList.contains('pj-backdrop')) { play('close'); closeDetail(); }
       else if (e.target.closest('.pj-step')) { if (e.detail === 0) play('nav'); step(Number(e.target.closest('.pj-step').dataset.dir)); }
       else if (e.target.closest('a[href^="#"]')) closeDetail({ instant: true, keepHash: true }); // going to another panel
     });
+  }
+
+  // Green light: the dialog grows to fill the window and back. Width and height are animated
+  // from the current on-screen size, so a second click mid-animation reverses smoothly.
+  let maxAnim = null;
+  function setMax(on, { instant = false } = {}) {
+    if (!dialog || dialog.classList.contains('pj-maxed') === on) return;
+    const from = dialog.getBoundingClientRect();
+    maxAnim?.cancel();
+    dialog.classList.toggle('pj-maxed', on);
+    overlay.classList.toggle('pj-maxed-overlay', on);
+    const btn = overlay.querySelector('.pj-max');
+    btn.setAttribute('aria-pressed', String(on));
+    btn.setAttribute('aria-label', on ? 'Restore project details' : 'Maximize project details');
+    btn.title = on ? 'Restore' : 'Maximize';
+    if (instant || prefersReducedMotion()) return;
+    const to = dialog.getBoundingClientRect();
+    maxAnim = dialog.animate({ width: [`${from.width}px`, `${to.width}px`], height: [`${from.height}px`, `${to.height}px`] },
+      { duration: 420, easing: 'cubic-bezier(.22,1,.36,1)' });
+    maxAnim.onfinish = maxAnim.oncancel = () => { maxAnim = null; };
   }
 
   function render(id, dir = 0) {
@@ -382,6 +408,7 @@ export async function initProjects() {
     const done = () => {
       overlay.hidden = true;
       overlay.classList.remove('pj-fade');
+      setMax(false, { instant: true }); // every project opens at the normal size
       lock(false);
       document.removeEventListener('keydown', onKey);
       const target = back?.querySelector('.pj-card') || (opener?.isConnected ? opener : null);

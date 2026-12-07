@@ -1,8 +1,8 @@
 // Foreground life for the About panel:
 //  - sections and cards ease in on scroll (reveal)
 //  - small cards lean toward the pointer in 3D
-//  - the traffic-light dots on each window work: yellow minimizes the panel to its
-//    title bar (and back), green brings it into view, red politely refuses
+//  - each window has two working traffic lights: red minimizes the panel to its title
+//    bar (and back), green maximizes it to fill the screen (and back; Esc also restores)
 //  - the "Mode" in the status strip cycles through what I do
 //  - a live session uptime counter in the telemetry panel
 //
@@ -13,7 +13,7 @@
 //   current on-screen height, so toggling mid-animation reverses smoothly.
 // - Reduced motion: no tilt, no cycling, no height animation (panels just switch).
 
-import { reveal, prefersReducedMotion, scrollToEl } from './motion.js';
+import { reveal, prefersReducedMotion } from './motion.js';
 
 const TILT_SELECTOR = '.philo-card, .module, .pub-card';
 const EASE = 'cubic-bezier(.22,1,.36,1)';
@@ -59,47 +59,106 @@ export function initTilt(panel, selector = TILT_SELECTOR) {
   });
 }
 
+const LIGHTS = `<button type="button" class="light light-min" aria-label="Minimize panel" aria-expanded="true" title="Minimize"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 6h6"/></svg></button>
+  <button type="button" class="light light-max" aria-label="Maximize panel" aria-pressed="false" title="Maximize"><svg viewBox="0 0 12 12" aria-hidden="true"><path class="g-grow" d="M3 7V3h4M9 5v4H5"/><path class="g-shrink" d="M5.5 2.5v3h-3M6.5 9.5v-3h3"/></svg></button>`;
+
 function initWindows(panel) {
-  panel.querySelectorAll('.deck, .info-tower, .about-extra').forEach((win) => {
+  let maxed = null; // { win, restore(instant) } for the window that fills the screen, if any
+
+  panel.querySelectorAll('.deck, .info-tower, .about-extra, .win').forEach((win) => {
     const chrome = win.querySelector(':scope > .chrome');
     const dots = chrome?.querySelector('.dots');
-    if (!dots || dots.children.length < 3) return;
-    const [red, yellow, green] = dots.children;
-    dots.removeAttribute('aria-hidden');
-    red.setAttribute('aria-hidden', 'true');
-    green.setAttribute('aria-hidden', 'true');
-    Object.assign(yellow, { tabIndex: 0 });
-    yellow.setAttribute('role', 'button');
-    yellow.setAttribute('aria-label', 'Minimize panel');
-    yellow.setAttribute('aria-expanded', 'true');
-    dots.classList.add('live-dots');
+    if (!dots) return;
+    const lights = document.createElement('div');
+    lights.className = 'lights';
+    lights.innerHTML = LIGHTS;
+    dots.replaceWith(lights);
+    const [minBtn, maxBtn] = lights.children;
 
+    // Red: collapse to the title bar and back.
     let anim = null;
-    const toggle = () => {
-      const minimize = !win.classList.contains('minimized');
+    const minimize = (on, instant = false) => {
       const from = win.getBoundingClientRect().height; // the current on-screen value, even mid-animation
       anim?.cancel();
-      win.classList.toggle('minimized', minimize);
-      yellow.setAttribute('aria-expanded', String(!minimize));
-      yellow.setAttribute('aria-label', minimize ? 'Restore panel' : 'Minimize panel');
-      if (prefersReducedMotion()) return;
+      win.classList.toggle('minimized', on);
+      minBtn.setAttribute('aria-expanded', String(!on));
+      minBtn.setAttribute('aria-label', on ? 'Restore panel' : 'Minimize panel');
+      minBtn.title = on ? 'Restore' : 'Minimize';
+      if (instant || prefersReducedMotion()) return;
       win.style.setProperty('--chrome-h', `${chrome.offsetHeight + 2}px`);
       const to = win.getBoundingClientRect().height;
       win.style.overflow = 'hidden';
       anim = win.animate({ height: [`${from}px`, `${to}px`] }, { duration: 480, easing: EASE });
       anim.onfinish = anim.oncancel = () => { win.style.overflow = ''; anim = null; };
     };
-    yellow.addEventListener('click', toggle);
-    yellow.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
-    red.addEventListener('click', () => {
-      if (!prefersReducedMotion()) win.animate({ transform: ['translateX(0)', 'translateX(-7px)', 'translateX(6px)', 'translateX(-3px)', 'translateX(0)'] }, { duration: 320 });
-    });
-    green.addEventListener('click', () => {
-      if (win.classList.contains('minimized')) toggle();
-      scrollToEl(win, 'center');
-      win.classList.remove('flash-ring'); void win.offsetWidth; win.classList.add('flash-ring');
-    });
+
+    // Green: lift the window out of the page to fill the screen. A placeholder keeps its
+    // spot so nothing below jumps, and restoring flies it back into that spot.
+    let ph = null, backdrop = null, busy = false;
+    const box = (r) => ({ top: `${r.top}px`, left: `${r.left}px`, width: `${r.width}px`, height: `${r.height}px` });
+    const fly = (from, to) => win.animate([box(from), box(to)], { duration: 460, easing: EASE });
+    const onKey = (e) => { if (e.key === 'Escape') { e.preventDefault(); restore(); } };
+
+    const maximize = () => {
+      if (busy || ph) return;
+      maxed?.restore(true);
+      if (win.classList.contains('minimized')) minimize(false, true);
+      const from = win.getBoundingClientRect();
+      const y = scrollY; // scroll anchoring would otherwise follow the window as it leaves the page
+      ph = document.createElement('div');
+      ph.style.height = `${from.height}px`;
+      ph.style.marginBottom = getComputedStyle(win).marginBottom;
+      backdrop = document.createElement('div');
+      backdrop.className = 'win-backdrop';
+      backdrop.addEventListener('click', () => restore());
+      win.before(ph, backdrop);
+      win.classList.add('maximized');
+      document.documentElement.classList.add('win-lock');
+      if (scrollY !== y) scrollTo({ top: y, behavior: 'instant' });
+      maxBtn.setAttribute('aria-pressed', 'true');
+      maxBtn.setAttribute('aria-label', 'Restore panel');
+      maxBtn.title = 'Restore';
+      document.addEventListener('keydown', onKey);
+      maxed = { win, restore };
+      maxBtn.focus({ preventScroll: true });
+      if (prefersReducedMotion()) return;
+      busy = true;
+      fly(from, win.getBoundingClientRect()).onfinish = () => { busy = false; };
+    };
+
+    function restore(instant = false) {
+      if (!ph || (busy && !instant)) return;
+      const done = () => {
+        const y = scrollY;
+        win.getAnimations().forEach((a) => a.cancel());
+        win.classList.remove('maximized');
+        ph.remove(); backdrop.remove(); ph = backdrop = null;
+        document.documentElement.classList.remove('win-lock');
+        if (scrollY !== y) scrollTo({ top: y, behavior: 'instant' });
+        maxBtn.setAttribute('aria-pressed', 'false');
+        maxBtn.setAttribute('aria-label', 'Maximize panel');
+        maxBtn.title = 'Maximize';
+        document.removeEventListener('keydown', onKey);
+        if (maxed?.win === win) maxed = null;
+        busy = false;
+      };
+      if (instant || prefersReducedMotion()) { done(); return; }
+      busy = true;
+      win.scrollTop = 0;
+      backdrop.animate({ opacity: [1, 0] }, { duration: 460, easing: EASE, fill: 'forwards' });
+      const a = fly(win.getBoundingClientRect(), ph.getBoundingClientRect());
+      a.effect.updateTiming({ fill: 'forwards' });
+      a.onfinish = done;
+    }
+
+    const toggleMax = () => (ph ? restore() : maximize());
+    minBtn.addEventListener('click', () => (ph ? restore() : minimize(!win.classList.contains('minimized'))));
+    maxBtn.addEventListener('click', toggleMax);
+    chrome.querySelector('.titlebar')?.addEventListener('dblclick', toggleMax);
   });
+
+  // Leaving the About panel puts a maximized window back first.
+  addEventListener('hashchange', () => maxed?.restore(true));
 }
 
 function initRoleCycle() {
