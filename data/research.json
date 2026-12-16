@@ -1,0 +1,66 @@
+{
+  "research": [
+    {
+      "id": "motionblind",
+      "title": "MotionBlind",
+      "subtitle": "Probing the illusion of motion understanding in video-LLMs",
+      "where": "Augmented Cognition Lab, Northeastern University",
+      "when": "2026",
+      "role": "Co-first author",
+      "status": { "label": "arXiv preprint", "tone": "done" },
+      "hue": 200,
+      "summary": "A contrastive benchmark of near-identical video pairs that differ only in motion: speed, magnitude or direction. Open video-LLMs answer single questions at 52 to 59% but get at most 11.7% of full pairs right, against 91.3% for humans, and even the strongest model fails on speed.",
+      "stats": [["60", "video pairs"], ["8", "video-LLMs tested"], ["11.7%", "best open model, full pairs"], ["91.3%", "humans"]],
+      "tags": ["Video-LLMs", "Benchmark", "Motion reasoning"],
+      "links": {
+        "arXiv": "https://arxiv.org/abs/2609.09528",
+        "PDF": "https://arxiv.org/pdf/2609.09528",
+        "Dataset": "https://huggingface.co/datasets/augmentedcognitionlab/MotionBlind"
+      }
+    },
+    {
+      "id": "beyond",
+      "title": "Beyond",
+      "subtitle": "Synchronized egocentric and exocentric recording for task assistance",
+      "where": "Augmented Cognition Lab, Northeastern University",
+      "when": "2026",
+      "role": "Data collection and capture pipeline",
+      "status": { "label": "In progress", "tone": "building" },
+      "hue": 160,
+      "summary": "A multi-view, multimodal dataset for video-language models that assist with open-ended and step-by-step tasks. One command records smart glasses (first-person video, eye and hand tracking), wrist bands and three external cameras together, in the lab or outdoors, and a sync clap with drift correction aligns every stream to within about 10 ms, less than a third of a video frame.",
+      "stats": [["30 fps", "first-person video"], ["3", "external cameras"], ["≤10 ms", "stream alignment"], ["33 ms", "one video frame"]],
+      "tags": ["Egocentric video", "Multi-view", "Multimodal sensing", "Dataset"],
+      "links": {}
+    },
+    {
+      "id": "autism-adhd",
+      "title": "Autism and ADHD: two conditions, or two views of one?",
+      "subtitle": "Measuring their overlap in US children and in the genome",
+      "where": "Directed study (BIOT 5976), Northeastern University",
+      "when": "Fall 2026",
+      "role": "Sole author",
+      "status": { "label": "Completed", "tone": "done" },
+      "hue": 285,
+      "summary": "Using 50,804 children from the National Survey of Children’s Health, children with both diagnoses were 4.4 times as common as chance would give, and a child with autism had about 9 times the odds of also having ADHD. In published GWAS data the two conditions share a genetic correlation of 0.44, with 3 of 26 ADHD loci also linked to autism: related, but not the same condition.",
+      "stats": [["4.4×", "co-occurrence vs chance"], ["9.0", "odds ratio"], ["0.44", "genetic correlation"], ["3 / 26", "shared ADHD loci"]],
+      "tags": ["Psychiatric genetics", "Survey statistics", "LD score regression", "Comorbidity"],
+      "links": {
+        "Project page": "https://dhairyab0069.github.io/biot5976-io/",
+        "Code": "https://github.com/dhairyab0069/biot5976"
+      }
+    },
+    {
+      "id": "next",
+      "title": "Next study",
+      "subtitle": "Video understanding",
+      "where": "Augmented Cognition Lab, Northeastern University",
+      "when": "2026",
+      "status": { "label": "In progress", "tone": "building" },
+      "hue": 45,
+      "summary": "A new study in video understanding is in progress. Details will follow once it is public.",
+      "stats": [],
+      "tags": ["Video-LLMs"],
+      "links": {}
+    }
+  ]
+}
