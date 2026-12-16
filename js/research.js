@@ -17,7 +17,7 @@ function renderCard(r, i) {
   const tags = (r.tags || []).map(t => `<span class="chip">${esc(t)}</span>`).join('');
   const links = Object.entries(r.links || {})
     .map(([label, href]) => `<a class="run-btn" href="${esc(href)}" target="_blank" rel="noopener">${esc(label)} ↗</a>`).join('');
-  return `<article class="rs-card${r.status?.tone === 'building' && !r.stats?.length ? ' rs-card--quiet' : ''}" id="research-${esc(r.id)}" style="--rs-hue:${Number(r.hue) || 200}">
+  return `<article class="rs-card" id="research-${esc(r.id)}" style="--rs-hue:${Number(r.hue) || 200}">
     <span class="rs-num" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span>
     <div class="pub-badges">${badges}</div>
     <h3 class="rs-title">${esc(r.title)}</h3>
