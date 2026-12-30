@@ -104,6 +104,38 @@ function summaryOf(win) {
   return body.map((el) => el.textContent).join(' ').replace(/\s+/g, ' ').trim().slice(0, 140);
 }
 
+// At normal size a window lists at most CAP items in each list (entries, boxes, bullets,
+// publications); the rest stay in the page but hidden until the window is maximized, and a
+// small "+N more" button maximizes it. Lists can render late (publications come from JSON),
+// so the cap is re-applied when the window's content changes.
+const CAP = 5;
+const CAP_SETS = ['.pub-list > .pub-card', '.career-sec > .career-item', '.ci-grid > .ci-chip', '.career-item > ul > li'];
+
+function capLists(win, toMax) {
+  CAP_SETS.forEach((sel) => {
+    const byParent = new Map();
+    win.querySelectorAll(sel).forEach((el) => {
+      if (!byParent.has(el.parentElement)) byParent.set(el.parentElement, []);
+      byParent.get(el.parentElement).push(el);
+    });
+    byParent.forEach((items, parent) => {
+      items.forEach((el, i) => el.classList.toggle('cap-hidden', i >= CAP));
+      const extra = items.length - CAP;
+      let more = parent.nextElementSibling?.classList.contains('cap-more') ? parent.nextElementSibling : null;
+      if (extra <= 0) { more?.remove(); return; }
+      if (!more) {
+        more = document.createElement('button');
+        more.type = 'button';
+        more.className = 'run-btn cap-more';
+        more.addEventListener('click', toMax);
+        parent.after(more);
+      }
+      const label = `+${extra} more · maximize to see all`;
+      if (more.textContent !== label) more.textContent = label;
+    });
+  });
+}
+
 function initWindows(panel) {
   let maxed = null; // the window that fills the screen, if any
 
@@ -209,6 +241,15 @@ function initWindows(panel) {
     }
 
     lights.addEventListener('click', (e) => { const b = e.target.closest('.light'); if (b) setSize(b.dataset.size); });
+
+    const toMax = () => setSize('max');
+    capLists(win, toMax);
+    let capQueued = false;
+    new MutationObserver(() => {
+      if (capQueued) return;
+      capQueued = true;
+      requestAnimationFrame(() => { capQueued = false; capLists(win, toMax); });
+    }).observe(win, { childList: true, subtree: true });
     win.addEventListener('win:normal', (e) => setSize('normal', e.detail?.instant));
   });
 
