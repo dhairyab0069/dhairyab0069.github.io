@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 378" width="720" height="378" role="img" aria-hidden="true">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0c1420"/><stop offset="1" stop-color="#102a2c"/></linearGradient></defs>
+<rect width="720" height="378" fill="url(#g)"/>
+<g fill="none" stroke="#7fd6c8" stroke-opacity=".25" stroke-width="1">
+<path d="M0 60H720M0 120H720M0 180H720M0 240H720M0 300H720M90 0V378M180 0V378M270 0V378M360 0V378M450 0V378M540 0V378M630 0V378"/>
+</g>
+<path d="M70 300C170 300 200 90 300 90S430 300 530 300" fill="none" stroke="#7fd6c8" stroke-width="3"/>
+<g stroke-width="2" stroke-dasharray="6 6"><path d="M70 230H650" stroke="#f0b44c"/><path d="M70 140H650" stroke="#f0b44c"/></g>
+<g font-family="system-ui,-apple-system,Segoe UI,sans-serif" font-size="22" font-weight="600">
+<rect x="560" y="86" width="96" height="40" rx="8" fill="#14936a"/><text x="608" y="113" fill="#fff" text-anchor="middle">yes</text>
+<rect x="520" y="166" width="176" height="40" rx="8" fill="#5a5a66"/><text x="608" y="193" fill="#fff" text-anchor="middle">insufficient</text>
+<rect x="560" y="246" width="96" height="40" rx="8" fill="#b8483a"/><text x="608" y="273" fill="#fff" text-anchor="middle">no</text>
+</g>
+</svg>
