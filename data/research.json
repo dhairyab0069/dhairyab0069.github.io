@@ -124,6 +124,48 @@
         "Project page": "https://dhairyab0069.github.io/biot5976-io/",
         "Code": "https://github.com/dhairyab0069/biot5976"
       }
+    },
+    {
+      "id": "mpn-detector",
+      "title": "MPN Detector",
+      "subtitle": "Three-answer decision support for suspected myeloproliferative neoplasms",
+      "where": "BIOT 6900 capstone, Northeastern University",
+      "when": "Fall 2026",
+      "role": "Co-author (pair project)",
+      "status": {
+        "label": "Completed",
+        "tone": "done"
+      },
+      "hue": 170,
+      "summary": "One calibrated logistic regression per data type (bone-marrow stem-cell RNA and blood DNA methylation) gives the chance of an MPN, and a middle chance or disagreeing data types give insufficient evidence instead of a forced answer. Methylation reached AUC 0.976 in cross-validation and 0.986 on an independent cohort from another lab, where all 61 answers it committed to were right.",
+      "stats": [
+        [
+          "0.976",
+          "methylation AUC, CV"
+        ],
+        [
+          "0.986",
+          "AUC, outside lab"
+        ],
+        [
+          "61 / 61",
+          "committed answers right"
+        ],
+        [
+          "3",
+          "possible answers"
+        ]
+      ],
+      "tags": [
+        "Clinical decision support",
+        "Multi-omics",
+        "Late fusion",
+        "Selective prediction"
+      ],
+      "links": {
+        "Project page": "https://mpndetector.github.io/",
+        "Demo": "https://mpndetector.github.io/demo/"
+      }
     }
   ]
 }
