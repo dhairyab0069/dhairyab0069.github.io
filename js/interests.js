@@ -29,7 +29,11 @@ const TOP5 = {
     ["Kung Pao Chicken", 'kung-pao', ["Steven G. Johnson", 'CC BY-SA 3.0', 'https://commons.wikimedia.org/wiki/File:Kung-pao-shanghai.jpg']],
   ],
   Wrestling: [
-    ['John Cena'], ['Kenny Omega'], ['Roman Reigns'], ['Cody Rhodes'], ['Will Ospreay'],
+    ["John Cena", 'john-cena', ["Gage Skidmore", 'CC BY-SA 3.0', 'https://commons.wikimedia.org/wiki/File:John_Cena_by_Gage_Skidmore.jpg']],
+    ["Kenny Omega", 'kenny-omega', ["All Elite Wrestling", 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:All_Elite_Wrestling_Executive_Vice_President_-_Kenny_Omega_(headshot).jpg']],
+    ["Roman Reigns", 'roman-reigns', ["Diego Serrano", 'CC BY 2.0', 'https://commons.wikimedia.org/wiki/File:Roman_Reigns_RR25_(1)_(headshot).jpg']],
+    ["Cody Rhodes", 'cody-rhodes', ["Sgt. Gianna Elle Sulger", 'Public domain', 'https://commons.wikimedia.org/wiki/File:Cody_Rhodes_Fort_Bragg_Army_250_Birthday_Celebration_(headshot).jpg']],
+    ["Will Ospreay", 'will-ospreay', ["JJ Williams", 'CC BY 3.0', 'https://commons.wikimedia.org/wiki/File:Will_Ospreay,_AEW_Revolution_2024_(cropped).jpg']],
   ],
 };
 const TOP5_LABEL = { Anime: 'anime', Gaming: 'games', Cooking: 'dishes to cook', Wrestling: 'wrestlers' };
