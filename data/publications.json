@@ -2,6 +2,52 @@
   "self": "Dhairya Bhatia",
   "publications": [
     {
+      "id": "beyond",
+      "title": "BEYOND: A Dataset for Seven Layers of Human Interaction Understanding beyond Action Recognition",
+      "authors": [
+        "Bishoy Galoaa",
+        "Oliver Fritsche",
+        "Shahid Kamal",
+        "Shayda Moezzi",
+        "Angshuman Basu",
+        "Dhairya Bhatia",
+        "Jack Gladowsky",
+        "Darshan Kedari",
+        "Avika Khemuka",
+        "Aidan Syrgak Uulu",
+        "Jacob Berman",
+        "Jackson Connolly",
+        "Ayeisha Mae Gener",
+        "Noah Goodman",
+        "Rishil Patel",
+        "Kurosh Kavoosi",
+        "Nyasa Luharuka",
+        "Arin Shinde",
+        "Shuangjun Liu",
+        "Ameya Patil",
+        "Shuai Zhang",
+        "Sarah Ostadabbas"
+      ],
+      "year": 2026,
+      "date": "2026-12-23",
+      "venue": "arXiv preprint",
+      "role": "Co-author",
+      "arxiv": "2612.38095",
+      "summary": "A multimodal dataset of 86 two-person sessions (13.84 interaction hours) with synchronized egocentric and exocentric video, audio, gaze, motion and wrist muscle signals, and 31,126 audited labels across seven layers, from intention to correcting a mistake. On its mistake benchmark, 12 models show limited accuracy at detecting mistakes, and anticipating them stays near chance.",
+      "tags": [
+        "Egocentric video",
+        "Multimodal",
+        "Dataset",
+        "Mistake detection",
+        "cs.CV"
+      ],
+      "links": {
+        "arXiv": "https://arxiv.org/abs/2612.38095",
+        "PDF": "https://arxiv.org/pdf/2612.38095",
+        "Project page": "https://ostadabbas.github.io/BEYOND/"
+      }
+    },
+    {
       "id": "motionblind",
       "title": "MotionBlind: Probing the Illusion of Motion Understanding in Video-LLMs",
       "authors": [
