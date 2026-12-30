@@ -13,7 +13,7 @@ const SUMMARY = {
 // Top 5 per hobby, shown under the hobby tags when one is pressed.
 const TOP5 = {
   Anime: ['One Piece', 'Hunter x Hunter', 'JoJo’s Bizarre Adventure Part 3: Stardust Crusaders', 'Attack on Titan', 'Naruto'],
-  Gaming: [],
+  Gaming: ['Paper Mario', 'Hollow Knight: Silksong', 'Super Metroid', 'God of War Ragnarök', 'Pokémon Omega Ruby'],
   Cooking: [],
   Wrestling: [],
 };
