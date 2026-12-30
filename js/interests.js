@@ -12,7 +12,7 @@ const SUMMARY = {
 
 // Top 5 per hobby, shown under the hobby tags when one is pressed.
 const TOP5 = {
-  Anime: [],
+  Anime: ['One Piece', 'Hunter x Hunter', 'JoJo’s Bizarre Adventure Part 3: Stardust Crusaders', 'Attack on Titan', 'Naruto'],
   Gaming: [],
   Cooking: [],
   Wrestling: [],
@@ -54,7 +54,7 @@ export function initInterests() {
       tag.classList.add('pop');
       const name = tag.textContent.trim();
       const list = TOP5[name];
-      if (!on || !list) { hobbyNote.textContent = 'Pick a hobby to see my top 5.'; return; }
+      if (!on || !list || !list.length) { hobbyNote.textContent = ''; return; }
       hobbyNote.innerHTML = `<strong>My top 5 ${TOP5_LABEL[name]}</strong><ol class="top5">`
         + list.map(x => `<li>${x}</li>`).join('') + '</ol>';
     });
