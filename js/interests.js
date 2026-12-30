@@ -21,10 +21,24 @@ const TOP5 = {
     ['Paper Mario', 'paper-mario'], ['Hollow Knight: Silksong', 'silksong'], ['Super Metroid', 'super-metroid'],
     ['God of War Ragnarök', 'gow-ragnarok'], ['Pokémon Omega Ruby', 'omega-ruby'],
   ],
-  Cooking: [],
+  Cooking: [
+    ["Birria Tacos", 'birria-tacos', ["Missvain", 'CC BY 4.0', 'https://commons.wikimedia.org/wiki/File:Quesabirria_at_Taqueria_La_Hacienda,_Sonoma,_California_-_Sarah_Stierch.jpg']],
+    ["Mutton Ghee Roast", 'ghee-roast', ["Hasna e", 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Chicken_ghee_roast.jpg']],
+    ["Malabar Paratha", 'malabar-paratha', ["Vis M", 'CC BY-SA 4.0', 'https://commons.wikimedia.org/wiki/File:Kerala_Porotta_05.jpg']],
+    ["Penne alla Vodka", 'penne-vodka', ["Joseph O'Connell", 'CC BY-SA 2.0', 'https://commons.wikimedia.org/wiki/File:PenneAllaVodka.jpg']],
+    ["Kung Pao Chicken", 'kung-pao', ["Steven G. Johnson", 'CC BY-SA 3.0', 'https://commons.wikimedia.org/wiki/File:Kung-pao-shanghai.jpg']],
+  ],
   Wrestling: [],
 };
 const TOP5_LABEL = { Anime: 'anime', Gaming: 'games', Cooking: 'dishes to cook', Wrestling: 'wrestlers' };
+
+// Photos reused under a free license are credited by name; covers belong to their publishers.
+function credit(list) {
+  const photos = list.filter(x => x[2]);
+  if (!photos.length) return 'Cover art belongs to its publishers.';
+  return 'Photos from Wikimedia Commons: ' + photos.map(([, , [who, lic, url]]) =>
+    `<a href="${url}" target="_blank" rel="noopener">${who}</a> (${lic})`).join(', ') + '.';
+}
 
 export function initInterests() {
   const note = document.getElementById('interest-note');
@@ -66,7 +80,7 @@ export function initInterests() {
         + list.map(([title, img]) => `<li>${img
           ? `<img src="./assets/hobbies/${img}.jpg" alt="" width="160" loading="lazy" decoding="async">`
           : ''}<span>${title}</span></li>`).join('')
-        + '</ol><small class="top5-credit">Cover art belongs to its publishers.</small>';
+        + '</ol><small class="top5-credit">' + credit(list) + '</small>';
     });
     tag.addEventListener('animationend', () => tag.classList.remove('pop'));
   });
