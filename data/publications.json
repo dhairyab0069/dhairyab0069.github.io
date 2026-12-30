@@ -45,7 +45,8 @@
         "arXiv": "https://arxiv.org/abs/2612.38095",
         "PDF": "https://arxiv.org/pdf/2612.38095",
         "Project page": "https://ostadabbas.github.io/BEYOND/"
-      }
+      },
+      "status": "Under review at CVPR 2027"
     },
     {
       "id": "motionblind",
