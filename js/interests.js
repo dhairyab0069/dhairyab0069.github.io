@@ -12,8 +12,15 @@ const SUMMARY = {
 
 // Top 5 per hobby, shown under the hobby tags when one is pressed.
 const TOP5 = {
-  Anime: ['One Piece', 'Hunter x Hunter', 'JoJo’s Bizarre Adventure Part 3: Stardust Crusaders', 'Attack on Titan', 'Naruto'],
-  Gaming: ['Paper Mario', 'Hollow Knight: Silksong', 'Super Metroid', 'God of War Ragnarök', 'Pokémon Omega Ruby'],
+  Anime: [
+    ['One Piece', 'one-piece'], ['Hunter x Hunter', 'hunter-x-hunter'],
+    ['JoJo’s Bizarre Adventure Part 3: Stardust Crusaders', 'stardust-crusaders'],
+    ['Attack on Titan', 'attack-on-titan'], ['Naruto', 'naruto'],
+  ],
+  Gaming: [
+    ['Paper Mario', 'paper-mario'], ['Hollow Knight: Silksong', 'silksong'], ['Super Metroid', 'super-metroid'],
+    ['God of War Ragnarök', 'gow-ragnarok'], ['Pokémon Omega Ruby', 'omega-ruby'],
+  ],
   Cooking: [],
   Wrestling: [],
 };
@@ -56,7 +63,10 @@ export function initInterests() {
       const list = TOP5[name];
       if (!on || !list || !list.length) { hobbyNote.textContent = ''; return; }
       hobbyNote.innerHTML = `<strong>My top 5 ${TOP5_LABEL[name]}</strong><ol class="top5">`
-        + list.map(x => `<li>${x}</li>`).join('') + '</ol>';
+        + list.map(([title, img]) => `<li>${img
+          ? `<img src="./assets/hobbies/${img}.jpg" alt="" width="160" loading="lazy" decoding="async">`
+          : ''}<span>${title}</span></li>`).join('')
+        + '</ol><small class="top5-credit">Cover art belongs to its publishers.</small>';
     });
     tag.addEventListener('animationend', () => tag.classList.remove('pop'));
   });
