@@ -1,6 +1,6 @@
 // Interest and hobby tags on the about panel. An interest tag shows which
 // project it shows up in, with a button that opens that entry on the
-// journey panel; a hobby tag just lights up and bounces its emoji.
+// journey panel; a hobby tag lights up and shows my top 5 for it.
 
 import { openEntry, entryTitle } from './journey.js';
 
@@ -9,6 +9,15 @@ const SUMMARY = {
   cactilab: 'agentic code generation with LLM orchestration.',
   escalion: 'a Rust game engine built from scratch.',
 };
+
+// Top 5 per hobby, shown under the hobby tags when one is pressed.
+const TOP5 = {
+  Anime: ['One Piece', 'Hunter x Hunter', 'JoJo’s Bizarre Adventure Part 3: Stardust Crusaders', 'Attack on Titan', 'Naruto'],
+  Gaming: [],
+  Cooking: [],
+  Wrestling: [],
+};
+const TOP5_LABEL = { Anime: 'anime', Gaming: 'games', Cooking: 'dishes to cook', Wrestling: 'wrestlers' };
 
 export function initInterests() {
   const note = document.getElementById('interest-note');
@@ -34,12 +43,20 @@ export function initInterests() {
     setTimeout(() => openEntry(btn.dataset.openProject), 350);
   });
 
-  document.querySelectorAll('.about-tag.hobby').forEach(tag => {
+  const hobbyNote = document.getElementById('hobby-note');
+  const hobbies = document.querySelectorAll('.about-tag.hobby');
+  hobbies.forEach(tag => {
     tag.addEventListener('click', () => {
-      tag.setAttribute('aria-pressed', String(tag.getAttribute('aria-pressed') !== 'true'));
+      const on = tag.getAttribute('aria-pressed') !== 'true';
+      hobbies.forEach(t => t.setAttribute('aria-pressed', String(on && t === tag)));
       tag.classList.remove('pop');
       void tag.offsetWidth; // restart the animation on repeat clicks
       tag.classList.add('pop');
+      const name = tag.textContent.trim();
+      const list = TOP5[name];
+      if (!on || !list || !list.length) { hobbyNote.textContent = ''; return; }
+      hobbyNote.innerHTML = `<strong>My top 5 ${TOP5_LABEL[name]}</strong><ol class="top5">`
+        + list.map(x => `<li>${x}</li>`).join('') + '</ol>';
     });
     tag.addEventListener('animationend', () => tag.classList.remove('pop'));
   });
