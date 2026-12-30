@@ -314,6 +314,23 @@
           ]
         }
       ]
+    },
+    {
+      "title": "Software engineering and people",
+      "note": "From my directed studies at UBC Okanagan.",
+      "items": [
+        {
+          "title": "Well-being in software development workplaces and academia",
+          "when": "UBC Okanagan · 2023",
+          "line": "A systematic literature review with a classmate, supervised by Dr. Gema Rodriguez. A search of four databases returned 3,885 papers, and screening left 58, grouped into seven themes and mapped to the PERMA model of well-being. Most of the studies used qualitative methods.",
+          "tags": [
+            "Systematic review",
+            "PERMA",
+            "Software engineering"
+          ],
+          "links": []
+        }
+      ]
     }
   ]
 }

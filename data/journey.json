@@ -193,9 +193,13 @@
               "kind": "course",
               "title": "Directed Studies under Dr. Gema Rodriguez",
               "code": "",
-              "summary": "",
+              "summary": "A systematic literature review of well-being in software development workplaces and computer science academia: 3,885 papers screened to 58 and mapped to the PERMA model.",
               "detail": "",
-              "tags": [],
+              "tags": [
+                "Systematic review",
+                "Software engineering",
+                "Research"
+              ],
               "links": {}
             }
           ]
