@@ -79,7 +79,9 @@
         "Multimodal sensing",
         "Dataset"
       ],
-      "links": {}
+      "links": {
+        "Project page": "https://ostadabbas.github.io/BEYOND/"
+      }
     },
     {
       "id": "autism-adhd",
