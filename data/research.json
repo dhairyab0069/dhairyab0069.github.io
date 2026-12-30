@@ -169,5 +169,151 @@
         "Demo": "https://mpndetector.github.io/demo/"
       }
     }
+  ],
+  "more": [
+    {
+      "title": "Video understanding",
+      "note": "Work at the Augmented Cognition Lab besides the two papers above.",
+      "items": [
+        {
+          "title": "TimeBlind Challenge",
+          "when": "ACLab · 2026",
+          "line": "Collected 50+ video pairs for the TimeBlind Challenge benchmark, presented at the CV4Smalls Workshop at CVPR 2026.",
+          "tags": [
+            "Video benchmark",
+            "Data collection"
+          ],
+          "links": []
+        },
+        {
+          "title": "Extending MotionBlind",
+          "when": "Master's project · in progress",
+          "line": "My master's project with Dr. Sarah Ostadabbas extends MotionBlind. It is still in progress, so no results are shown here.",
+          "tags": [
+            "Video-LLMs",
+            "In progress"
+          ],
+          "links": []
+        }
+      ]
+    },
+    {
+      "title": "Computational biology",
+      "note": "From my BIOT 6900 coursework, on public and course data.",
+      "items": [
+        {
+          "title": "Alzheimer's, from genes to drug targets",
+          "when": "BIOT 6900 · Fall 2026",
+          "line": "Ranked 1,115 genes with brain RNA, brain protein and GWAS evidence, then narrowed them to five targets (APLNR, ITGAX, PECAM1, HLA-DRB1 and APOE) with protein language models, AlphaFold structures and a knowledge graph.",
+          "tags": [
+            "Target discovery",
+            "AlphaFold",
+            "Multi-omics"
+          ],
+          "links": [
+            {
+              "label": "Report",
+              "href": "https://dhairyab0069.github.io/biot6900-io/"
+            },
+            {
+              "label": "Module 2",
+              "href": "https://github.com/dhairyab0069/biot6900-module2"
+            },
+            {
+              "label": "Module 3",
+              "href": "https://github.com/dhairyab0069/biot6900-module3"
+            }
+          ]
+        },
+        {
+          "title": "Leakage and shortcuts in clinical models",
+          "when": "BIOT 6900 · Fall 2026",
+          "line": "On a synthetic HIV cohort, AUROC fell from 0.910 to 0.712 once leakage was removed. On colon tissue images, a model learned a barcode planted on tumour images only.",
+          "tags": [
+            "Clinical AI",
+            "Data leakage"
+          ],
+          "links": [
+            {
+              "label": "Report",
+              "href": "https://dhairyab0069.github.io/biot6900-io/"
+            },
+            {
+              "label": "Repo",
+              "href": "https://github.com/dhairyab0069/biot6900"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Algorithms and machine learning",
+      "note": "Methods questions, from geometry to LLM agents.",
+      "items": [
+        {
+          "title": "Manifold search",
+          "when": "CS 5800 · 2026, ongoing",
+          "line": "Shortest paths over curved surface meshes with a coarse-to-fine search. The course part is done; the independent part is ongoing.",
+          "tags": [
+            "Computational geometry",
+            "Graph search"
+          ],
+          "links": [
+            {
+              "label": "Project page",
+              "href": "https://dhairyab0069.github.io/manifold-io/"
+            },
+            {
+              "label": "Repo",
+              "href": "https://github.com/dhairyab0069/manifold-search"
+            }
+          ]
+        },
+        {
+          "title": "Agentic code generation",
+          "when": "CACTILab · since March 2026",
+          "line": "A multi-stage code-generation pipeline where a compiler checks each turn, with model tiering and per-turn cost tracking.",
+          "tags": [
+            "LLM agents",
+            "Verification"
+          ],
+          "links": []
+        },
+        {
+          "title": "Resource-aware prompt optimization",
+          "when": "2025 · early stage",
+          "line": "An early study, built on MIPROv2, of how to spend a limited trial budget across the modules of a multi-agent LLM system.",
+          "tags": [
+            "Prompt optimization",
+            "LLMs"
+          ],
+          "links": [
+            {
+              "label": "Repo",
+              "href": "https://github.com/dhairyab0069/miprovsrmipro"
+            }
+          ]
+        },
+        {
+          "title": "Does an ECG model read rhythm or beat shape?",
+          "when": "2026",
+          "line": "Shuffling whole beats cut a 1D ResNet's macro AUROC by only 0.004, while breaking beats apart cut it by 0.076.",
+          "tags": [
+            "ECG",
+            "Probing"
+          ],
+          "links": [
+            {
+              "label": "Project page",
+              "href": "https://dhairyab0069.github.io/ml-projects-io/"
+            },
+            {
+              "label": "Repo",
+              "href": "https://github.com/dhairyab0069/ecg-diagnostic-classification-ptbxl"
+            }
+          ]
+        }
+      ]
+    }
   ]
 }

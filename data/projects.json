@@ -785,5 +785,220 @@
         }
       ]
     }
+  ],
+  "more": [
+    {
+      "title": "Class projects",
+      "note": "Team builds from my undergraduate courses at UBC Okanagan.",
+      "items": [
+        {
+          "title": "Coursify AI",
+          "when": "COSC 499 · 2023–24",
+          "line": "A Flask web app that helps educators generate course content, built by Team 16 over the two-term capstone and packaged with Docker.",
+          "tags": [
+            "Flask",
+            "Docker",
+            "Team project"
+          ],
+          "links": [
+            {
+              "label": "Repo",
+              "href": "https://github.com/dhairyab0069/Coursify-AI"
+            }
+          ]
+        },
+        {
+          "title": "Q-Clicker",
+          "when": "COSC 310 · 2023",
+          "line": "A classroom clicker app, built in PHP as the Software Engineering team project.",
+          "tags": [
+            "PHP",
+            "Team project"
+          ],
+          "links": [
+            {
+              "label": "Repo",
+              "href": "https://github.com/dhairyab0069/Q-Clicker"
+            }
+          ]
+        },
+        {
+          "title": "Street Fighter discussion forum",
+          "when": "COSC 360 · 2023",
+          "line": "A forum for fighting games with accounts, topic pages, votes and moderator roles, built in PHP.",
+          "tags": [
+            "PHP",
+            "Web"
+          ],
+          "links": [
+            {
+              "label": "Repo",
+              "href": "https://github.com/dhairyab0069/StreetFighter_DiscussionForum"
+            }
+          ]
+        },
+        {
+          "title": "Atlas, the original",
+          "when": "COSC 341 · 2023",
+          "line": "The Java Android gym tracker I built in a team of five, which I later rewrote natively as Atlas-Mobile.",
+          "tags": [
+            "Java",
+            "Android",
+            "Team project"
+          ],
+          "links": [
+            {
+              "label": "Repo",
+              "href": "https://github.com/dhairyab0069/Atlas"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Learning builds and experiments",
+      "note": "Small builds to learn something, and tools that are still in progress.",
+      "items": [
+        {
+          "title": "CNN revision",
+          "when": "Nov 2026",
+          "line": "A small CNN written from scratch in NumPy with its own backpropagation, checked against the same network in PyTorch and trained on MNIST.",
+          "tags": [
+            "NumPy",
+            "PyTorch",
+            "From scratch"
+          ],
+          "links": [
+            {
+              "label": "Repo",
+              "href": "https://github.com/dhairyab0069/cnn-revision"
+            }
+          ]
+        },
+        {
+          "title": "CAD feature extractor",
+          "when": "2025 · in progress",
+          "line": "Reads STEP, IGES and STL files with pythonOCC and writes out dimensions, volume, surface area and cylindrical features such as holes.",
+          "tags": [
+            "Python",
+            "pythonOCC",
+            "CAD"
+          ],
+          "links": [
+            {
+              "label": "Repo",
+              "href": "https://github.com/dhairyab0069/step-extracter-CAD"
+            }
+          ]
+        },
+        {
+          "title": "Document data extraction",
+          "when": "2025 · in progress",
+          "line": "A modular pipeline that pulls parameters and specifications out of technical documents, embeds them and answers questions over them.",
+          "tags": [
+            "LLMs",
+            "Embeddings",
+            "Retrieval"
+          ],
+          "links": [
+            {
+              "label": "Repo",
+              "href": "https://github.com/dhairyab0069/oblivion"
+            }
+          ]
+        },
+        {
+          "title": "Interactive image editor",
+          "when": "2023 · in progress",
+          "line": "A platform in progress that joins MATLAB image processing, PyTorch models and a GPT chat interface for editing images in plain language.",
+          "tags": [
+            "MATLAB",
+            "PyTorch",
+            "GPT"
+          ],
+          "links": [
+            {
+              "label": "Repo",
+              "href": "https://github.com/dhairyab0069/pytorch-matlab-integrated-CV-tool"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Systems, tools and design",
+      "note": "Lower-level work, macOS utilities and the design system behind these pages.",
+      "items": [
+        {
+          "title": "Project Escalion",
+          "when": "NU Launch Labs · 2026",
+          "line": "A Rust game engine built from scratch with a studio I co-founded through NU Launch Labs. It is at an early stage.",
+          "tags": [
+            "Rust",
+            "Game engine"
+          ],
+          "links": []
+        },
+        {
+          "title": "MITRE eCTF 2026",
+          "when": "2026",
+          "line": "Contributed embedded security firmware to MITRE's embedded capture-the-flag, a hardware-constrained competition.",
+          "tags": [
+            "Embedded",
+            "Security"
+          ],
+          "links": []
+        },
+        {
+          "title": "DepDeck",
+          "when": "2026",
+          "line": "A macOS menu bar app for managing command-line tools and packages from Homebrew, npm and cargo.",
+          "tags": [
+            "Swift",
+            "macOS"
+          ],
+          "links": [
+            {
+              "label": "Repo",
+              "href": "https://github.com/dhairyab0069/DepDeck"
+            }
+          ]
+        },
+        {
+          "title": "Desktop Shell",
+          "when": "2026",
+          "line": "Adds a Windows XP-style taskbar and Start menu, and iOS-style desktop folders and widgets, to macOS.",
+          "tags": [
+            "Swift",
+            "macOS"
+          ],
+          "links": [
+            {
+              "label": "Repo",
+              "href": "https://github.com/dhairyab0069/desktop-shell-mac"
+            }
+          ]
+        },
+        {
+          "title": "Murmur design language",
+          "when": "Nov 2026",
+          "line": "The design language for my pages: tokens for twelve themes, a live style guide and an audit of how well the live pages follow it.",
+          "tags": [
+            "Design system",
+            "Tokens"
+          ],
+          "links": [
+            {
+              "label": "Style guide",
+              "href": "https://dhairyab0069.github.io/design-language/"
+            },
+            {
+              "label": "Repo",
+              "href": "https://github.com/dhairyab0069/design-language"
+            }
+          ]
+        }
+      ]
+    }
   ]
 }
