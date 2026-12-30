@@ -23,6 +23,8 @@ const PUBLIC_REPOS = new Set([
   'himawari-mac', 'himawari-io', 'abiogenesis', 'calendar-app', 'Atlas', 'Atlas-Mobile', 'LucasCheck',
   'ecg-diagnostic-classification-ptbxl', 'nyc-taxi-duration-tip-prediction', 'manifold-search',
   'DepDeck', 'desktop-shell-mac', 'nextcube-terminal',
+  'Coursify-AI', 'Q-Clicker', 'StreetFighter_DiscussionForum', 'cnn-revision', 'step-extracter-CAD',
+  'oblivion', 'pytorch-matlab-integrated-CV-tool', 'design-language',
 ]);
 const TONES = new Set(['live', 'building', 'done', 'private']);
 const KINDS = new Set(['Project', 'Research']);
