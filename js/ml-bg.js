@@ -1,6 +1,7 @@
 // A quiet computer-vision and machine-learning backdrop behind every panel:
 //   1. loss landscape: contour lines with gradient-descent agents rolling downhill
-//   2. detection boxes: labelled boxes with confidence scores tracking drifting shapes
+//   2. detection boxes: labelled boxes with confidence scores tracking drifting shapes; now and
+//      then a shape warps (shear and squash) and its confidence falls, like a detector under shift
 //   3. convolution scan: a 3x3 Sobel kernel sweeping an image while its feature map fills in
 //
 // Design choices:
@@ -110,6 +111,17 @@ const PALETTE = {
 const LABELS = ['person', 'laptop', 'cup', 'cat', 'sunflower', 'cube'];
 const rgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${Math.min(1, a).toFixed(3)})`;
 const rand = (a, b) => a + Math.random() * (b - a);
+
+/** How distorted a tracked object is at time t (0 = clean, 1 = most warped). Most of the
+ *  time it is clean; now and then it warps for a few seconds and the detector's confidence
+ *  falls with it, the way a real model's detection rate drops under distribution shift. */
+export function distortion(t, phase) {
+  const s = Math.sin(t * 0.00032 + phase);
+  return s > 0.35 ? ((s - 0.35) / 0.65) ** 1.5 : 0;
+}
+
+/** Confidence for a clean score `clean` under distortion `d`: falls to about a third. */
+export const distortedConf = (clean, d) => clean * (1 - 0.65 * d);
 
 /** A small animated object that matches a detection label, drawn centred at (0,0)
  *  after translating to the object's position. `s` is its half-size, `t` the time
@@ -299,19 +311,27 @@ export function initMlBackground() {
       b.bx = b.bx === null ? cx : b.bx + (cx + jx - b.bx) * 0.12;
       b.by = b.by === null ? cy : b.by + (cy + jy - b.by) * 0.12;
       const x0 = b.bx - rx - 6, y0 = b.by - ry - 6, w = rx * 2 + 12, h = ry * 2 + 12, k = Math.min(14, w / 3, h / 3);
-      const conf = 0.86 + 0.1 * Math.sin(t * 0.0011 + b.phase);
+      const d = reduced ? 0 : distortion(t, b.phase);
+      const conf = distortedConf(0.86 + 0.1 * Math.sin(t * 0.0011 + b.phase), d);
+      const sure = 0.45 + 0.55 * Math.min(1, conf / 0.9); // a less sure box is drawn fainter
 
-      // the object itself: a small animated drawing that matches the label
-      drawGlyph(ctx, b.label, cx, cy + Math.sin(t * 0.003 + b.phase) * 3, Math.min(rx, ry) * 1.15, t + b.phase * 1000, pal.cool, 0.5 * env * pal.boost);
-      ctx.strokeStyle = rgba(pal.cool, 0.35 * env * pal.boost); ctx.lineWidth = 1.5;
+      // the object itself: a small animated drawing that matches the label; when distorted it
+      // is sheared and squashed, and the box's confidence falls with it
+      ctx.save();
+      ctx.translate(cx, cy + Math.sin(t * 0.003 + b.phase) * 3);
+      ctx.transform(1 + 0.35 * d * Math.sin(t * 0.0021 + b.phase), 0.18 * d * Math.cos(t * 0.0017 + b.phase),
+        0.55 * d * Math.sin(t * 0.0013 + b.phase), 1 - 0.3 * d * Math.cos(t * 0.0019 + b.phase), 0, 0);
+      drawGlyph(ctx, b.label, 0, 0, Math.min(rx, ry) * 1.15, t + b.phase * 1000, pal.cool, 0.5 * env * pal.boost);
+      ctx.restore();
+      ctx.strokeStyle = rgba(pal.cool, 0.35 * env * pal.boost * sure); ctx.lineWidth = 1.5;
       ctx.beginPath();
       for (const [px, py, dx, dy] of [[x0, y0, 1, 1], [x0 + w, y0, -1, 1], [x0, y0 + h, 1, -1], [x0 + w, y0 + h, -1, -1]]) {
         ctx.moveTo(px + dx * k, py); ctx.lineTo(px, py); ctx.lineTo(px, py + dy * k);
       }
       ctx.stroke();
       const text = `${b.label} ${conf.toFixed(2)}`, tw = ctx.measureText(text).width + 10;
-      ctx.fillStyle = rgba(pal.cool, 0.22 * env * pal.boost); ctx.fillRect(x0, y0 - 17, tw, 16);
-      ctx.fillStyle = rgba(pal.cool, 0.8 * env); ctx.fillText(text, x0 + 5, y0 - 9);
+      ctx.fillStyle = rgba(pal.cool, 0.22 * env * pal.boost * sure); ctx.fillRect(x0, y0 - 17, tw, 16);
+      ctx.fillStyle = rgba(pal.cool, 0.8 * env * sure); ctx.fillText(text, x0 + 5, y0 - 9);
     }
   };
 
