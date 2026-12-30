@@ -181,6 +181,8 @@
     @keyframes top5-in{from{opacity:0;transform:translateY(6px) scale(.96)}to{opacity:1;transform:none}}
     @media (prefers-reduced-motion:reduce){.top5 img{animation:none}}
     [data-motion="reduced"] .top5 img{animation:none}
+    .top5 li.no-img{grid-template-columns:1.5rem 1fr}
+    .top5-credit:empty{display:none}
     .top5-credit{display:block;margin-top:.4rem;font-size:.7rem;opacity:.7}
     @keyframes tag-pop{0%{transform:none}30%{transform:translateY(-6px) rotate(-12deg) scale(1.35)}60%{transform:translateY(0) rotate(8deg) scale(1.1)}100%{transform:none}}
     .resume-card{padding:1rem;border-radius:1rem;border:1px solid rgba(255,193,7,.45);background:rgba(255,193,7,.08);display:flex;flex-direction:column;gap:.65rem}

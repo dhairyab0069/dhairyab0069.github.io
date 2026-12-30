@@ -28,14 +28,16 @@ const TOP5 = {
     ["Penne alla Vodka", 'penne-vodka', ["Joseph O'Connell", 'CC BY-SA 2.0', 'https://commons.wikimedia.org/wiki/File:PenneAllaVodka.jpg']],
     ["Kung Pao Chicken", 'kung-pao', ["Steven G. Johnson", 'CC BY-SA 3.0', 'https://commons.wikimedia.org/wiki/File:Kung-pao-shanghai.jpg']],
   ],
-  Wrestling: [],
+  Wrestling: [
+    ['John Cena'], ['Kenny Omega'], ['Roman Reigns'], ['Cody Rhodes'], ['Will Ospreay'],
+  ],
 };
 const TOP5_LABEL = { Anime: 'anime', Gaming: 'games', Cooking: 'dishes to cook', Wrestling: 'wrestlers' };
 
 // Photos reused under a free license are credited by name; covers belong to their publishers.
 function credit(list) {
   const photos = list.filter(x => x[2]);
-  if (!photos.length) return 'Cover art belongs to its publishers.';
+  if (!photos.length) return list.some(x => x[1]) ? 'Cover art belongs to its publishers.' : '';
   return 'Photos from Wikimedia Commons: ' + photos.map(([, , [who, lic, url]]) =>
     `<a href="${url}" target="_blank" rel="noopener">${who}</a> (${lic})`).join(', ') + '.';
 }
@@ -77,7 +79,7 @@ export function initInterests() {
       const list = TOP5[name];
       if (!on || !list || !list.length) { hobbyNote.textContent = ''; return; }
       hobbyNote.innerHTML = `<strong>My top 5 ${TOP5_LABEL[name]}</strong><ol class="top5">`
-        + list.map(([title, img]) => `<li>${img
+        + list.map(([title, img]) => `<li${img ? '' : ' class="no-img"'}>${img
           ? `<img src="./assets/hobbies/${img}.jpg" alt="" width="160" loading="lazy" decoding="async">`
           : ''}<span>${title}</span></li>`).join('')
         + '</ol><small class="top5-credit">' + credit(list) + '</small>';
