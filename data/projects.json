@@ -513,10 +513,10 @@
       "groups": [
         "research"
       ],
-      "when": "2026",
+      "when": "Fall 2026",
       "hue": 285,
-      "tagline": "A coursework report on Alzheimer's disease, from genes to drug targets.",
-      "what": "The coursework for AI-Powered Biotech Workflows, written up like a medical report: a summary of findings, one section per module with lab-style result tables and flags, and the report PDFs. A second deliverable covers drug response and variant interpretation.",
+      "tagline": "A coursework report on Alzheimer's disease, precision medicine and clinical AI, written up like a medical report.",
+      "what": "The coursework for AI-Powered Biotech Workflows, written up like a medical report in three parts: Alzheimer's target discovery; drug response and variant interpretation; and clinical AI, from data leakage and pathology shortcuts to a breast cancer trial design. Each part has a summary of findings, one section per module with lab-style result tables and flags, and the report PDFs.",
       "interesting": "The figures are interactive, including 3D AlphaFold structures you can turn, and the page has a folder-opening intro, a theme switch and optional sounds.",
       "stack": [
         "Plain SVG",
@@ -525,13 +525,13 @@
       ],
       "tags": [
         "Target discovery",
-        "Alzheimer's disease",
-        "Report",
+        "Precision medicine",
+        "Clinical AI",
         "Coursework"
       ],
       "status": {
-        "label": "Coursework in progress",
-        "tone": "building"
+        "label": "Completed",
+        "tone": "done"
       },
       "facts": [
         [
@@ -545,6 +545,10 @@
         [
           "Deliverable 2",
           "Drug response and variant interpretation"
+        ],
+        [
+          "Deliverable 3",
+          "Clinical AI application"
         ]
       ],
       "image": {
